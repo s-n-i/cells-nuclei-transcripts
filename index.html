@@ -1,0 +1,145 @@
+<script src="./dist.min.js">
+</script>
+<style>
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  .deck-tooltip {
+    font-size: 0.8em;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+</style>
+<body></body>
+<script>
+const {DeckGL, MVTLayer, TileLayer, BitmapLayer} = deck;
+
+const extent = [0,0,65536,65536];
+const tileSize = Math.max(extent[2] - extent[0], extent[3] - extent[1]);
+
+const geneColors = {
+  "ERBB2": [255, 45, 45],
+  "CCND1": [255, 45, 45],
+  "MDM2": [255, 45, 45],
+  "EGFR": [255, 45, 45],
+  "MYC": [255, 45, 45],
+  "PIK3CA": [255, 45, 45],
+  "FGFR1": [255, 45, 45],
+  "CDK4": [255, 45, 45],
+  "CDK6": [255, 45, 45],
+  "BRAF": [255, 45, 45],
+  "KRAS": [255, 45, 45],
+  "AKT1": [255, 45, 45],
+  "SRC": [255, 45, 45],
+
+  "TP53": [255, 149, 0],
+  "BRCA1": [255, 149, 0],
+  "BRCA2": [255, 149, 0],
+  "RB1": [255, 149, 0],
+  "PTEN": [255, 149, 0],
+  "CDH1": [255, 149, 0],
+  "APC": [255, 149, 0],
+  "CDKN2A": [255, 149, 0],
+  "ATM": [255, 149, 0],
+  "CHEK2": [255, 149, 0],
+  "NF1": [255, 149, 0],
+  "STK11": [255, 149, 0],
+
+  "ESR1": [224, 64, 251],
+  "PGR": [224, 64, 251],
+  "AR": [224, 64, 251],
+  "GATA3": [224, 64, 251],
+  "FOXA1": [224, 64, 251],
+  "TFF1": [224, 64, 251],
+  "TFF3": [224, 64, 251],
+  "XBP1": [224, 64, 251],
+  "AGR2": [224, 64, 251],
+
+  "MKI67": [255, 234, 0],
+  "TOP2A": [255, 234, 0],
+  "PCNA": [255, 234, 0],
+  "MCM2": [255, 234, 0],
+  "BIRC5": [255, 234, 0],
+  "CCNB1": [255, 234, 0],
+  "CCNE1": [255, 234, 0],
+  "CDC20": [255, 234, 0],
+  "UBE2C": [255, 234, 0],
+  "AURKA": [255, 234, 0],
+
+  "CD3D": [0, 229, 255],
+  "CD3E": [0, 229, 255],
+  "CD4": [0, 229, 255],
+  "CD8A": [0, 229, 255],
+  "CD8B": [0, 229, 255],
+  "FOXP3": [0, 229, 255],
+  "CD19": [0, 229, 255],
+  "MS4A1": [0, 229, 255],
+  "CD68": [0, 229, 255],
+  "CD163": [0, 229, 255],
+  "CTLA4": [0, 229, 255],
+  "PDCD1": [0, 229, 255],
+  "CD274": [0, 229, 255],
+  "LAG3": [0, 229, 255],
+  "TIGIT": [0, 229, 255],
+  "HAVCR2": [0, 229, 255],
+  "GZMA": [0, 229, 255],
+  "GZMB": [0, 229, 255],
+  "PRF1": [0, 229, 255],
+  "IFNG": [0, 229, 255],
+  "IL2": [0, 229, 255],
+  "CXCL13": [0, 229, 255],
+
+  "VIM": [105, 240, 174],
+  "ACTA2": [105, 240, 174],
+  "FAP": [105, 240, 174],
+  "COL1A1": [105, 240, 174],
+  "COL3A1": [105, 240, 174],
+  "FN1": [105, 240, 174],
+  "PDGFRA": [105, 240, 174],
+  "PDGFRB": [105, 240, 174],
+  "S100A4": [105, 240, 174],
+  "THY1": [105, 240, 174],
+  "DCN": [105, 240, 174],
+  "LUM": [105, 240, 174],
+}
+
+const layer = new MVTLayer({
+  id: 'MVTLayer',
+  data: [
+    './tileset/{z}/{x}/{y}.pbf'
+  ],
+  minZoom: 0,
+  maxZoom: 9,
+  extent,
+  tileSize,
+  getFillColor: ({properties})=>{
+    if (properties.layerName==='cells') {
+      return [50, 230, 150]
+    }
+    if (properties.layerName==='nuclei') {
+      return [50, 150, 230]
+    }
+    if (properties.layerName==='transcripts') {
+      return geneColors[properties.gene_name] !== undefined ? geneColors[properties.gene_name] : [136, 136, 136]
+    }
+  },
+  getPointRadius: 0.2,
+  coordinateSystem: 3,
+  stroked: false,
+  pickable:true
+});
+
+new DeckGL({
+  initialViewState: {
+    target: [8000, 8000, 0],
+    zoom: 2
+  },
+  views: new deck.OrthographicView(),
+  controller: true,
+  layers: [layer],
+  getTooltip: ({object}) => object && Object.entries(object.properties).map(([key, value])=>`${key}: ${value}\n`).join(""),
+});
+</script>
