@@ -13,7 +13,7 @@
     font-family: Helvetica, Arial, sans-serif;
   }
 </style>
-<body></body>
+<body><input id="radius" type="range" min="0.1" max="1" step="0.01" value="0.2" style="position:absolute;top:8px;left:8px;z-index:1"></body>
 <script>
 const {DeckGL, MVTLayer, TileLayer, BitmapLayer} = deck;
 
@@ -106,7 +106,7 @@ const geneColors = {
   "LUM": [105, 240, 174],
 }
 
-const layer = new MVTLayer({
+let layer = new MVTLayer({
   id: 'MVTLayer',
   data: [
     './tileset/{z}/{x}/{y}.pbf'
@@ -132,7 +132,7 @@ const layer = new MVTLayer({
   pickable:true
 });
 
-new DeckGL({
+const deckgl = new DeckGL({
   initialViewState: {
     target: [8000, 8000, 0],
     zoom: 2
@@ -142,4 +142,6 @@ new DeckGL({
   layers: [layer],
   getTooltip: ({object}) => object && Object.entries(object.properties).map(([key, value])=>`${key}: ${value}\n`).join(""),
 });
+
+radius.oninput = e => deckgl.setProps({layers: [layer = layer.clone({getPointRadius: +e.target.value})]});
 </script>
